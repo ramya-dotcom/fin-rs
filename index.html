@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinRS — Finishers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@1,900&family=Space+Mono:wght@700&family=Unbounded:wght@800&family=Fraunces:opsz,wght@144,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1F0006; --bg2:#2C0B10; --ink:#D3EDB5; --muted:#A9BF8C; --line:#45202A;
+  --rust:#D3EDB5; --rust-ink:#EBB0A0; --sage:#A9BF8C; --sage-ink:#EBB0A0; --on-accent:#1F0006;
+  --panel:#1F0006; --panel2:#2C0B10; --on-panel:#F3EFE6; --dark:#1F0006; --dark2:#2C0B10; --on-dark:#F3EFE6; --on-dark-muted:#CDBFB8; --olive-on-dark:#D3EDB5;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1F0006; --bg2:#2C0B10; --ink:#D3EDB5; --muted:#A9BF8C; --line:#45202A;
+    --rust:#D3EDB5; --rust-ink:#EBB0A0; --sage:#A9BF8C; --sage-ink:#EBB0A0; --on-accent:#1F0006;
+    --panel:#1F0006; --panel2:#2C0B10; --on-panel:#F3EFE6; --dark:#1F0006; --dark2:#2C0B10; --on-dark:#F3EFE6; --on-dark-muted:#CDBFB8; --olive-on-dark:#D3EDB5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1F0006; --bg2:#2C0B10; --ink:#D3EDB5; --muted:#A9BF8C; --line:#45202A;
+  --rust:#D3EDB5; --rust-ink:#EBB0A0; --sage:#A9BF8C; --sage-ink:#EBB0A0; --on-accent:#1F0006;
+  --panel:#1F0006; --panel2:#2C0B10; --on-panel:#F3EFE6; --dark:#1F0006; --dark2:#2C0B10; --on-dark:#F3EFE6; --on-dark-muted:#CDBFB8; --olive-on-dark:#D3EDB5;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rust);outline-offset:4px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+
+/* ---------- cursor: outline only, never covers text ---------- */
+@media (pointer:fine){ body.has-cursor, body.has-cursor a, body.has-cursor button, body.has-cursor input{cursor:none} }
+.cur-dot,.cur-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%}
+.cur-dot{width:6px;height:6px;background:var(--rust);margin:-3px 0 0 -3px}
+.cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--sage);transition:width .25s,height .25s,margin .25s,border-color .25s,opacity .25s}
+.cur-ring.big{width:56px;height:56px;margin:-28px 0 0 -28px;border-color:var(--rust);opacity:.7}
+.cur-ring.press{width:22px;height:22px;margin:-11px 0 0 -11px}
+@media (pointer:coarse){.cur-dot,.cur-ring{display:none}}
+.coin{position:fixed;left:0;top:0;pointer-events:none;z-index:9998;font:700 18px/1 var(--display);will-change:transform}
+
+/* ---------- loader: FinRS slides apart into FINISHERS ---------- */
+#loader{position:fixed;inset:0;z-index:1000;background:#1C2216;overflow:hidden}
+#loader .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(64px,15vw,220px)/1 var(--display);color:var(--sage-ink);white-space:nowrap;display:flex}
+#loader .center span{display:inline-block;opacity:0;transform:translateY(30%) scale(.85);transition:opacity .4s, transform .55s cubic-bezier(.2,.9,.3,1.2);transition-delay:calc(var(--i)*70ms + 120ms)}
+#loader.part .center span{opacity:1;transform:none}
+.half{position:absolute;top:0;bottom:0;width:50%;background:var(--panel);display:flex;align-items:center;transition:transform 1s cubic-bezier(.77,0,.18,1);z-index:2}
+.half-l{left:0;justify-content:flex-end}
+.half-r{right:0;justify-content:flex-start}
+.half .hw{display:inline-block}
+.half .hw.f1{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:900}
+.half .hw.f2{font-family:"Space Mono","Courier New",monospace;font-weight:700;font-size:clamp(46px,10.5vw,160px)}
+.half .hw.f3{font-family:"Unbounded","Arial Black",sans-serif;font-weight:800;font-size:clamp(40px,9.5vw,145px)}
+.half .hw.f4{font-family:"Fraunces",Georgia,serif;font-weight:900}
+.half .hw.blip{animation:blip .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes blip{0%{opacity:.15;transform:scaleY(.6) translateY(8%)}100%{opacity:1;transform:none}}
+.half .hw{font:900 clamp(64px,15vw,220px)/1 var(--display);color:#D3EDB5;white-space:nowrap}
+#loader.part .half-l{transform:translateX(calc(var(--gap,200px) / -2))}
+#loader.part .half-r{transform:translateX(calc(var(--gap,200px) / 2))}
+#loader.open .half-l{transform:translateX(-102%)}
+#loader.open .half-r{transform:translateX(102%)}
+#loader.open .center{transition:transform 1s cubic-bezier(.77,0,.18,1),opacity .7s;transform:translate(-50%,-50%) scale(1.4);opacity:0}
+#loader.gone{transition:opacity .4s;opacity:0;pointer-events:none}
+.skip-intro{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:3;background:none;border:0;color:#D3EDB5;opacity:.8;font:500 14px var(--body);padding:12px 16px;min-height:44px}
+.skip-intro:hover{opacity:1;text-decoration:underline}
+
+/* ---------- nav & logo ---------- */
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .35s, box-shadow .35s}
+header.nav.scrolled{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header.nav.on-red{background:#1C2216;box-shadow:0 1px 0 #38412D;--bg:#1C2216;--ink:#EBB0A0;--sage-ink:#D3EDB5;--rust:#EBB0A0;--on-accent:#1C2216}
+header.nav.on-green{background:#1F0006;box-shadow:0 1px 0 #45202A;--bg:#1F0006;--ink:#D3EDB5;--sage-ink:#EBB0A0;--rust:#D3EDB5;--on-accent:#1F0006}
+.nav-links .link,.logo{transition:color .35s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:51;background:var(--bg)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.logo{display:inline-flex;align-items:center;background:none;border:0;padding:6px 4px;color:var(--ink);min-height:44px}
+.wm{display:inline-flex;align-items:baseline;font:900 34px/1 var(--display);white-space:nowrap}
+.wm .mid{display:inline-block;overflow:hidden;width:0;transition:width .6s cubic-bezier(.77,0,.18,1);color:var(--sage-ink)}
+.wm .mid > span{display:inline-block;white-space:nowrap}
+.wm .mid i{font-style:normal;display:inline-block;transform:translateY(100%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .3s;transition-delay:calc(var(--i)*55ms + 150ms)}
+.wm .rs{color:inherit}
+.logo.open .wm .mid{width:var(--full)}
+.logo.open .wm .mid i{transform:none;opacity:1}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-links .link{text-decoration:none;font-weight:500;font-size:15px;padding:10px 14px;position:relative;color:var(--ink)}
+.nav-links .link::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;background:var(--rust);transform:scaleX(0);transform-origin:right;transition:transform .35s}
+.nav-links .link:hover::after{transform:scaleX(1);transform-origin:left}
+@media (max-width:820px){.nav-links .link{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 15px/1 var(--body);text-decoration:none;padding:16px 26px;border-radius:999px;border:0;min-height:48px;background:var(--rust);color:var(--on-accent);position:relative;overflow:hidden;isolation:isolate;transition:color .3s}
+.btn::before{content:"";position:absolute;inset:0;background:#F3EFE6;transform:translateY(101%);transition:transform .4s cubic-bezier(.77,0,.18,1);z-index:-1}
+.btn:hover::before{transform:none}
+.btn:hover{color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost::before{background:var(--ink)}
+.btn.ghost:hover{color:var(--bg)}
+.btn .lbl{position:relative;z-index:1}
+.nav .btn{padding:12px 20px;min-height:44px}
+
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 80px}
+#grid{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero h1{font:900 clamp(56px,10.5vw,168px)/.88 var(--display);margin:0 0 32px;max-width:12ch;text-transform:uppercase}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.split .c{display:inline-block;transform:translateY(105%) rotate(6deg);transition:transform .8s cubic-bezier(.2,.9,.25,1);transition-delay:calc(var(--i)*28ms)}
+.split.in .c{transform:none}
+.hero p.lede{font-size:clamp(18px,1.6vw,22px);max-width:46ch;color:var(--muted);margin:0 0 36px;opacity:0;transform:translateY(16px);transition:opacity .8s .5s,transform .8s .5s}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;opacity:0;transform:translateY(16px);transition:opacity .8s .7s,transform .8s .7s}
+body.ready .hero p.lede, body.ready .hero .ctas{opacity:1;transform:none}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:1;width:26px;height:42px;border:1.5px solid var(--muted);border-radius:14px}
+.scroll-hint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--rust);animation:sh 1.6s infinite}
+@keyframes sh{0%{transform:translateY(0);opacity:1}80%{transform:translateY(14px);opacity:0}100%{opacity:0}}
+
+/* ---------- marquee ---------- */
+.marquee{border-block:1px solid #38412D;background:#1C2216;overflow:hidden;padding:22px 0;white-space:nowrap}
+.mq-track{display:inline-flex;will-change:transform}
+.mq-track span{font:700 clamp(28px,4vw,52px)/1 var(--display);text-transform:uppercase;padding:0 28px;display:inline-flex;align-items:center;gap:56px}
+.mq-track span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--sage);display:inline-block}
+.mq-track span:nth-child(even){color:transparent;-webkit-text-stroke:1.5px var(--rust)}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.sec-r{background:#1F0006;--bg:#1F0006;--bg2:#2C0B10;--line:#45202A;--panel:#1C2216;--panel2:#262E1E;--ink:#D3EDB5;--muted:#A9BF8C;--rust:#D3EDB5;--rust-ink:#EBB0A0;--on-accent:#1F0006;--sage:#A9BF8C;--sage-ink:#EBB0A0;color:var(--ink)}
+.sec-g{background:#1C2216;--bg:#1C2216;--bg2:#262E1E;--line:#38412D;--panel:#1F0006;--panel2:#2C0B10;--ink:#EBB0A0;--muted:#C9958A;--rust:#EBB0A0;--rust-ink:#D3EDB5;--on-accent:#1C2216;--sage:#C9958A;--sage-ink:#D3EDB5;color:var(--ink)}
+.sec{padding:clamp(96px,14vw,180px) 0}
+h2{font:900 clamp(44px,7vw,104px)/.92 var(--display);text-transform:uppercase;margin:0 0 28px;max-width:14ch}
+
+.intro p{font:500 clamp(28px,3.6vw,52px)/1.18 var(--body);letter-spacing:-.015em;max-width:24ch;margin:0}
+.intro .pw{color:#5A2433;transition:color .25s}
+.intro .pw.lit{color:var(--ink)}
+
+/* services */
+.svc-list{border-top:1px solid var(--line);margin-top:56px}
+.svc{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:0;font:inherit}
+.svc-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 4px}
+.svc-name{font:700 clamp(30px,4.6vw,64px)/1 var(--display);text-transform:uppercase;transition:transform .45s cubic-bezier(.2,.9,.25,1),color .3s}
+.svc:hover .svc-name,.svc.open .svc-name{transform:translateX(18px);color:var(--rust-ink)}
+.svc-glyph{flex:none;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);position:relative;transition:background .3s,border-color .3s,transform .45s}
+.svc-glyph::before,.svc-glyph::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:var(--ink);transition:transform .45s}
+.svc-glyph::after{transform:rotate(90deg)}
+.svc.open .svc-glyph{background:var(--sage);border-color:var(--sage);transform:rotate(180deg)}
+.svc.open .svc-glyph::after{transform:rotate(0)}
+.svc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.77,0,.18,1)}
+.svc.open .svc-body{grid-template-rows:1fr}
+.svc-body > div{overflow:hidden}
+.svc-inner{position:relative;overflow:hidden;margin:0 4px 32px;padding:28px 32px;border-radius:14px;background:#1F0006;--panel:#2A3320;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+.svc-inner p{margin:0;max-width:48ch;color:#A9BF8C}
+.svc-inner ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.svc-inner li{font-size:14px;padding:6px 12px;border-radius:30px;border:1px solid #A9BF8C;color:#D3EDB5}
+.svc-inner::before,.svc-inner::after{content:"";position:absolute;top:0;bottom:0;width:50.5%;background:var(--panel);transition:transform .7s cubic-bezier(.77,0,.18,1) .15s;z-index:2}
+.svc-inner::before{left:0}
+.svc-inner::after{right:0}
+.svc.open .svc-inner::before{transform:translateX(-102%)}
+.svc.open .svc-inner::after{transform:translateX(102%)}
+@media (max-width:700px){.svc-inner{grid-template-columns:1fr;padding:22px}}
+
+/* process */
+.process{height:420vh;background:#1F0006;--on-dark:#D3EDB5;--on-dark-muted:#A9BF8C;color:var(--on-dark);--sage:#D3EDB5;--dark2:#1C2216}
+.process .step{color:#EBB0A0;--on-dark-muted:#C9958A;--sage:#EBB0A0}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:60px}
+.pin-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.pin h2{color:var(--on-dark);margin-bottom:0}
+.skip-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--on-dark);border:1.5px solid var(--on-dark-muted);border-radius:999px;padding:12px 20px;min-height:44px;font:600 15px/1 var(--body);transition:background .3s,color .3s,border-color .3s}
+.skip-btn:hover{background:var(--on-dark);color:var(--dark);border-color:var(--on-dark)}
+.skip-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.track{display:flex;gap:28px;padding-left:clamp(20px,4vw,48px);will-change:transform;margin-top:40px}
+.step{flex:none;width:min(420px,78vw);min-height:340px;border-radius:22px;padding:34px;background:var(--dark2);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:inherit;font:inherit}
+.step .num{font:900 130px/.8 var(--display);color:transparent;-webkit-text-stroke:1.5px var(--sage);transition:color .5s, transform .6s}
+.step h3{font:700 40px/1 var(--display);text-transform:uppercase;margin:0 0 12px}
+.step p{margin:0;color:var(--on-dark-muted);font-size:16px}
+.step.active .num{color:var(--sage);transform:translateY(-6px)}
+.controls{margin:36px clamp(20px,4vw,48px) 0}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;--p:0%}
+.range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--sage) var(--p),rgba(255,255,255,.15) var(--p))}
+.range::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.15)}
+.range::-moz-range-progress{height:4px;border-radius:2px;background:var(--sage)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--on-dark);border:5px solid var(--sage);margin-top:-10px;transition:transform .2s}
+.range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--on-dark);border:5px solid var(--sage)}
+.range:active::-webkit-slider-thumb{transform:scale(1.25)}
+.stops{display:flex;justify-content:space-between;margin-top:8px}
+.stops button{background:none;border:0;color:var(--on-dark-muted);font:500 14px var(--body);padding:10px 6px;min-height:44px;transition:color .3s}
+.stops button.on{color:var(--on-dark)}
+.stops button:hover{color:var(--sage)}
+@media (max-width:760px){
+  .process{height:auto;padding:96px 0}
+  .pin{position:static;height:auto;padding-top:0}
+  .track{flex-direction:column;transform:none!important;padding-right:clamp(20px,4vw,48px)}
+  .step{width:100%;min-height:0;gap:24px}
+  .controls,.skip-btn{display:none}
+}
+
+/* contact */
+.contact{text-align:center;overflow:hidden}
+.contact h2{margin-inline:auto;font-size:clamp(64px,13vw,200px);max-width:none}
+.contact p{color:var(--muted);max-width:42ch;margin:0 auto 40px;font-size:19px}
+.contact .btn{padding:20px 34px;font-size:17px}
+
+/* contact letter */
+.letter{position:relative;overflow:hidden;max-width:1000px;margin:48px auto 0;text-align:left;background:#1F0006;color:#D3EDB5;border-radius:24px;padding:clamp(26px,5vw,64px)}
+.letter::before,.letter::after{content:"";position:absolute;top:0;bottom:0;width:50.5%;background:#2A3320;z-index:5;transition:transform .7s cubic-bezier(.77,0,.18,1);pointer-events:none}
+.letter::before{left:0;transform:translateX(-102%)}
+.letter::after{right:0;transform:translateX(102%)}
+.letter.closing::before,.letter.closing::after{transform:none}
+.contact .letter .to{font:900 clamp(30px,3.4vw,46px)/1 var(--display);text-transform:uppercase;color:#EBB0A0;margin:0 0 18px;max-width:none}
+.contact .letter .sentence{font:500 clamp(20px,2.3vw,31px)/2 var(--body);letter-spacing:-.01em;margin:0;max-width:none;color:#D3EDB5}
+.blank{font:inherit;line-height:1.3;color:#EBB0A0;background:transparent;border:0;border-bottom:2px dashed #A9BF8C;padding:0 6px;min-width:5ch;max-width:100%;outline:none;border-radius:6px 6px 0 0;transition:border-color .3s,background .3s,width .2s}
+.blank::placeholder{color:#8C6660}
+.blank:focus{border-bottom-style:solid;border-color:#D3EDB5;background:rgba(211,237,181,.07)}
+.blank.filled{border-bottom-style:solid;border-color:#EBB0A0}
+.chips{display:inline-flex;flex-wrap:wrap;gap:8px;vertical-align:middle;margin:6px 4px}
+.chip{font:500 15px/1 var(--body);padding:10px 15px;min-height:42px;border-radius:999px;border:1.5px solid #A9BF8C;background:transparent;color:#D3EDB5;transition:background .25s,color .25s,transform .25s,border-color .25s}
+.chip:hover{transform:translateY(-2px) rotate(-1.5deg);border-color:#D3EDB5}
+.chip[aria-pressed="true"]{background:#D3EDB5;color:#1F0006;border-color:#D3EDB5;transform:rotate(-2deg) scale(1.04)}
+.contact .letter .err{color:#EBB0A0;font-size:16px;min-height:1.5em;margin:14px 0 0;max-width:none}
+.letter-foot{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:28px;padding-top:28px;border-top:1px dashed #45202A}
+.meter{flex:1;min-width:220px}
+.meter span{display:block;font-size:14px;color:#A9BF8C;margin-bottom:10px}
+.meter i{display:block;height:6px;border-radius:3px;background:#45202A;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:#D3EDB5;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.letter .btn:not(.ghost){background:#D3EDB5;color:#1F0006}
+.letter .btn.ghost{color:#EBB0A0;box-shadow:inset 0 0 0 1.5px #EBB0A0}
+.letter .btn.ghost::before{background:#EBB0A0}
+.letter .btn.ghost:hover{color:#1F0006}
+.letter .btn.ready{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(211,237,181,.14)}}
+.letter.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.done{display:none;text-align:center;padding:24px 0 8px}
+.letter.sent form{display:none}
+.letter.sent .done{display:block}
+.stamp{display:inline-flex;font:900 clamp(64px,13vw,170px)/.9 var(--display);color:#D3EDB5;white-space:nowrap}
+.stamp .mid{display:inline-block;overflow:hidden;width:0;color:#EBB0A0;transition:width .8s cubic-bezier(.77,0,.18,1)}
+.stamp .mid > span{display:inline-block}
+.letter.stamped .stamp .mid{width:var(--full)}
+.contact .letter .done p{color:#A9BF8C;margin:22px auto 28px;max-width:46ch;font-size:18px}
+.done-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* footer wordmark */
+footer{padding:80px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:8px solid #1C2216;overflow:hidden}
+.big-wm{display:flex;justify-content:center;font:900 clamp(64px,17vw,280px)/.85 var(--display);white-space:nowrap;user-select:none}
+.big-wm .rs{color:inherit}
+.big-wm .mid{overflow:hidden;display:inline-block;width:0;color:var(--sage-ink)}
+.big-wm .mid > span{display:inline-block;white-space:nowrap}
+.foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:48px;color:var(--muted);font-size:14px}
+.foot-row a{text-decoration:none;margin-left:20px}
+.foot-row a:hover{color:var(--ink)}
+
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .9s, transform .9s cubic-bezier(.2,.9,.25,1)}
+[data-reveal].in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .split .c,[data-reveal]{transform:none;opacity:1}
+}
+</style>
+</head>
+<body class="locked">
+
+<div id="loader" aria-hidden="true">
+  <div class="center" id="centerWord"><span style="--i:0">I</span><span style="--i:1">S</span><span style="--i:2">H</span><span style="--i:3">E</span></div>
+  <div class="half half-l"><span class="hw">FIN</span></div>
+  <div class="half half-r"><span class="hw">RS</span></div>
+  <button class="skip-intro" id="skipIntro" type="button">Skip intro</button>
+</div>
+
+<div class="cur-dot" aria-hidden="true"></div>
+<div class="cur-ring" aria-hidden="true"></div>
+
+<header class="nav on-red" id="nav">
+  <div class="wrap nav-in">
+    <button class="logo" id="logo" type="button" aria-label="FinRS, short for Finishers" aria-pressed="false">
+      <span class="wm" aria-hidden="true"><span class="fin">FIN</span><span class="mid"><span><i style="--i:0">I</i><i style="--i:1">S</i><i style="--i:2">H</i><i style="--i:3">E</i></span></span><span class="rs">RS</span></span>
+    </button>
+    <nav class="nav-links" aria-label="Main">
+      <a class="link" href="#about">About</a>
+      <a class="link" href="#services">Services</a>
+      <a class="link" href="#process">Process</a>
+      <a class="btn" href="#contact" data-magnet><span class="lbl">Start a project</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero sec-r" data-tone="r">
+    <canvas id="grid" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h1 class="split" id="heroH">We finish the software finance runs on</h1>
+      <p class="lede">FinRS designs and engineers platforms for banks, lenders, payment companies and the teams that keep them compliant. From first sketch to audited, monitored and live.</p>
+      <div class="ctas">
+        <a class="btn" href="#contact" data-magnet><span class="lbl">Start a project</span></a>
+        <a class="btn ghost" href="#services" data-magnet><span class="lbl">See what we build</span></a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"></div>
+  </section>
+
+  <div class="marquee sec-g" data-tone="g" aria-hidden="true">
+    <div class="mq-track" id="mq">
+      <span>Core banking</span><span>Payments</span><span>Lending</span><span>Risk engines</span><span>Compliance</span><span>Trading</span><span>Wealth</span><span>Data &amp; AI</span>
+    </div>
+  </div>
+
+  <section class="sec intro sec-r" id="about" data-tone="r">
+    <div class="wrap">
+      <p id="introText">Financial software has no room for almost. A payment that nearly settles, a report that mostly reconciles, a login that usually works: none of it counts. We’re FinRS, short for Finishers. We take platforms all the way to production, through security review and sign-off, and we stay for what comes after.</p>
+    </div>
+  </section>
+
+  <section class="sec sec-g" id="services" data-tone="g">
+    <div class="wrap">
+      <h2 class="split">What we build</h2>
+      <div class="svc-list">
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Core &amp; digital banking</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>Account platforms, ledgers and customer apps that hold up under real transaction volume and real customers.</p><ul><li>Ledgers</li><li>Mobile banking</li><li>Onboarding</li><li>Core migrations</li></ul></div></div></div>
+        </button>
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Payments</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>Rail integrations, orchestration and reconciliation, plus the dashboards operations teams actually live in.</p><ul><li>Orchestration</li><li>Reconciliation</li><li>Payouts</li><li>Ops tooling</li></ul></div></div></div>
+        </button>
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Lending</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>Origination, underwriting workflows and servicing portals, from the first application to the final payoff.</p><ul><li>Origination</li><li>Decisioning</li><li>Servicing</li><li>Collections</li></ul></div></div></div>
+        </button>
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Risk &amp; compliance</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>KYC and AML tooling, audit trails and reporting built so a regulator can follow every step.</p><ul><li>KYC / AML</li><li>Audit trails</li><li>Regulatory reporting</li><li>Fraud signals</li></ul></div></div></div>
+        </button>
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Trading &amp; wealth</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>Order flows, portfolio views and client reporting that stay fast when the market isn’t calm.</p><ul><li>Order management</li><li>Portfolio views</li><li>Client reporting</li></ul></div></div></div>
+        </button>
+        <button class="svc" type="button" aria-expanded="false">
+          <div class="svc-head"><span class="svc-name">Data &amp; AI</span><span class="svc-glyph" aria-hidden="true"></span></div>
+          <div class="svc-body"><div><div class="svc-inner"><p>Pipelines, models and analytics on data you’re allowed to use, with decisions you can explain.</p><ul><li>Data platforms</li><li>Model ops</li><li>Analytics</li><li>Explainability</li></ul></div></div></div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process" data-tone="r">
+    <div class="pin">
+      <div class="wrap pin-head">
+        <h2 class="split">How we work</h2>
+        <button class="skip-btn" id="skipProcess" type="button">Skip this section <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></button>
+      </div>
+      <div class="track" id="track">
+        <article class="step"><div class="num">1</div><div><h3>Discover</h3><p>We map the money flows, the regulations and the systems you already run before anyone writes code.</p></div></article>
+        <article class="step"><div class="num">2</div><div><h3>Architect</h3><p>Data models, integrations and security boundaries, designed for the volume you expect and the audit you’ll get.</p></div></article>
+        <article class="step"><div class="num">3</div><div><h3>Build</h3><p>Short cycles, working software every sprint, and your team in the loop the whole way.</p></div></article>
+        <article class="step"><div class="num">4</div><div><h3>Certify</h3><p>Penetration tests, compliance reviews and sign-off. The part most teams rush is the part we plan for.</p></div></article>
+        <article class="step"><div class="num">5</div><div><h3>Run</h3><p>Monitoring, support and iteration after launch, because finished software still has to keep working.</p></div></article>
+      </div>
+      <div class="controls">
+        <input class="range" id="procRange" type="range" min="0" max="1000" value="0" aria-label="Move through the five steps">
+        <div class="stops" id="stops">
+          <button type="button" data-step="0">Discover</button>
+          <button type="button" data-step="1">Architect</button>
+          <button type="button" data-step="2">Build</button>
+          <button type="button" data-step="3">Certify</button>
+          <button type="button" data-step="4">Run</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact sec-g" id="contact" data-tone="g">
+    <div class="wrap">
+      <h2 class="split">Let’s finish it</h2>
+      <p data-reveal>Fill in the blanks and we’ll take it from there.</p>
+      <div class="letter" id="letter" data-reveal>
+        <form id="cform" novalidate>
+          <p class="to">Dear FinRS,</p>
+          <p class="sentence">I’m <input class="blank" id="f-name" placeholder="your name" aria-label="Your name" autocomplete="name"> from <input class="blank" id="f-co" placeholder="your company" aria-label="Your company" autocomplete="organization">. We’re building
+            <span class="chips" role="group" aria-label="What you’re building" data-group="build"><button type="button" class="chip" aria-pressed="false">a payments platform</button><button type="button" class="chip" aria-pressed="false">a lending product</button><button type="button" class="chip" aria-pressed="false">a banking app</button><button type="button" class="chip" aria-pressed="false">compliance tooling</button><button type="button" class="chip" aria-pressed="false">something else</button></span>
+            and right now it’s
+            <span class="chips" role="group" aria-label="Where the project is" data-group="stage"><button type="button" class="chip" aria-pressed="false">just an idea</button><button type="button" class="chip" aria-pressed="false">half built</button><button type="button" class="chip" aria-pressed="false">live but wobbly</button><button type="button" class="chip" aria-pressed="false">on fire</button></span>.
+            The short version: <input class="blank" id="f-msg" placeholder="what you need finished" aria-label="What you need finished">. You can reach me at <input class="blank" id="f-email" type="email" placeholder="you@company.com" aria-label="Your email" autocomplete="email">.</p>
+          <p class="err" id="ferr" aria-live="polite"></p>
+          <div class="letter-foot">
+            <div class="meter"><span id="meterTxt">This letter is 0% finished</span><i><b id="meterBar"></b></i></div>
+            <button class="btn" type="submit" id="sendBtn" data-magnet><span class="lbl">Finish it</span></button>
+          </div>
+        </form>
+        <div class="done" id="done" aria-live="polite">
+          <div class="stamp" aria-label="Finished"><span aria-hidden="true">FIN</span><span class="mid" aria-hidden="true"><span>ISHE</span></span><span aria-hidden="true">D</span></div>
+          <p>Your email app should open with the letter ready to send. If it didn’t, copy it and send it to hello@yourdomain.com.</p>
+          <div class="done-actions"><button class="btn" type="button" id="copyBtn"><span class="lbl">Copy letter</span></button><button class="btn ghost" type="button" id="againBtn"><span class="lbl">Write another</span></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-tone="r">
+  <div class="big-wm" aria-label="FinRS"><span>FIN</span><span class="rs">RS</span></div>
+  <div class="wrap foot-row">
+    <span>© 2026 FinRS. Software for financial companies.</span>
+    <span><a href="#services">Services</a><a href="#process">Process</a><a href="#contact">Contact</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  /* split headings */
+  $$('.split').forEach(el => {
+    const txt = el.textContent.trim(); let i = 0;
+    el.setAttribute('aria-label', txt);
+    el.innerHTML = txt.split(/\s+/).map(w => '<span class="w" aria-hidden="true">' +
+      [...w].map(ch => `<span class="c" style="--i:${i++}">${ch}</span>`).join('') + '</span>').join(' ');
+  });
+
+  /* loader */
+  const loader = $('#loader'); let finished = false;
+  function finishLoader() {
+    if (finished) return; finished = true;
+    loader.classList.add('part', 'open');
+    setTimeout(() => loader.classList.add('gone'), 700);
+    setTimeout(() => loader.remove(), 1200);
+    document.body.classList.remove('locked');
+    document.body.classList.add('ready');
+    setTimeout(() => $('#heroH').classList.add('in'), 250);
+  }
+  function runLoader() {
+    loader.style.setProperty('--gap', $('#centerWord').getBoundingClientRect().width + 'px');
+    if (reduce) { finishLoader(); return; }
+    const hws = $$('.hw', loader), seq = ['f1', 'f2', 'f3', 'f4', ''];
+    let k = 0;
+    const tick = () => {
+      if (finished) return;
+      hws.forEach(h => { h.classList.remove('f1', 'f2', 'f3', 'f4', 'blip'); if (seq[k]) h.classList.add(seq[k]); void h.offsetWidth; h.classList.add('blip'); });
+      k++;
+      if (k < seq.length) setTimeout(tick, 330);
+      else {
+        setTimeout(() => loader.classList.add('part'), 450);
+        setTimeout(() => { if (!finished) { loader.classList.add('open'); setTimeout(finishLoader, 900); } }, 2250);
+      }
+    };
+    setTimeout(tick, 300);
+  }
+  $('#skipIntro').addEventListener('click', finishLoader);
+  const fontsReady = document.fonts ? Promise.race([Promise.all([document.fonts.ready, ...['italic 900 100px "Playfair Display"', '700 100px "Space Mono"', '800 100px "Unbounded"', '900 100px "Fraunces"', '900 100px "Big Shoulders Display"'].map(f => document.fonts.load(f))]), new Promise(r => setTimeout(r, 2000))]) : Promise.resolve();
+  fontsReady.then(() => { runLoader(); measureLogo(); });
+
+  /* logo: hover or tap opens FinRS into FINISHERS */
+  const logo = $('#logo');
+  function measureLogo() { const m = $('.wm .mid', logo); m.style.setProperty('--full', m.firstElementChild.offsetWidth + 'px'); }
+  let tapped = false;
+  logo.addEventListener('mouseenter', () => logo.classList.add('open'));
+  logo.addEventListener('mouseleave', () => { if (!tapped) logo.classList.remove('open'); });
+  logo.addEventListener('focus', () => logo.classList.add('open'));
+  logo.addEventListener('blur', () => { tapped = false; logo.classList.remove('open'); logo.setAttribute('aria-pressed', 'false'); });
+  logo.addEventListener('click', () => { tapped = !tapped; logo.classList.toggle('open', tapped); logo.setAttribute('aria-pressed', String(tapped)); });
+  addEventListener('resize', measureLogo);
+
+  /* cursor */
+  const dot = $('.cur-dot'), ring = $('.cur-ring');
+  let mx = -100, my = -100, rx = mx, ry = my;
+  if (fine && !reduce) document.body.classList.add('has-cursor');
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px,${my}px)`; }, { passive: true });
+  addEventListener('pointerover', e => ring.classList.toggle('big', !!e.target.closest('a, button, input')));
+  addEventListener('pointerdown', () => ring.classList.add('press'));
+  addEventListener('pointerup', () => ring.classList.remove('press'));
+
+  if (fine && !reduce) $$('[data-magnet]').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .3}px)`;
+    });
+    el.addEventListener('pointerleave', () => el.style.transform = '');
+  });
+
+  /* click burst */
+  const glyphs = ['₹', '$', '€', '£', '¥', '₿'];
+  const coins = [];
+  if (!reduce) addEventListener('pointerdown', e => {
+    if (!document.body.classList.contains('ready') || e.target.closest('input')) return;
+    const cols = [css('--rust'), css('--sage')];
+    for (let k = 0; k < 9; k++) {
+      const s = document.createElement('span');
+      s.className = 'coin'; s.setAttribute('aria-hidden', 'true');
+      s.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+      s.style.fontSize = (14 + Math.random() * 16) + 'px';
+      s.style.color = cols[k % 2];
+      document.body.appendChild(s);
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      coins.push({ el: s, x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, r: 0, vr: (Math.random() - .5) * 20, life: 1 });
+    }
+  });
+
+  /* hero dot grid */
+  const cv = $('#grid'), ctx = cv.getContext('2d');
+  let W, H, dots = [], dpr = Math.min(devicePixelRatio || 1, 2);
+  function sizeGrid() {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = []; const gap = W < 600 ? 24 : 30;
+    for (let y = gap / 2; y < H; y += gap) for (let x = gap / 2; x < W; x += gap) dots.push({ ox: x, oy: y, x, y, h: 0 });
+  }
+  sizeGrid(); addEventListener('resize', sizeGrid);
+  let gx = -999, gy = -999, tA = 0;
+  cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); gx = e.clientX - r.left; gy = e.clientY - r.top; });
+  cv.parentElement.addEventListener('pointerleave', () => { gx = gy = -999; });
+  function drawGrid() {
+    ctx.clearRect(0, 0, W, H);
+    const base = css('--line'), sage = css('--sage'), rust = '#D3EDB5';
+    tA += .012;
+    const px = gx > -999 ? gx : W * (.5 + .35 * Math.cos(tA)), py = gy > -999 ? gy : H * (.5 + .3 * Math.sin(tA * 1.3));
+    for (const d of dots) {
+      const dx = d.ox - px, dy = d.oy - py, dist = Math.hypot(dx, dy);
+      let tx = d.ox, ty = d.oy, th = 0;
+      if (dist < 150) { const f = 1 - dist / 150; tx += dx / (dist || 1) * f * 26; ty += dy / (dist || 1) * f * 26; th = f; }
+      d.x += (tx - d.x) * .12; d.y += (ty - d.y) * .12; d.h += (th - d.h) * .1;
+      ctx.fillStyle = d.h > .55 ? rust : d.h > .05 ? sage : base;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 1.4 + d.h * 3.2, 0, 7); ctx.fill();
+    }
+  }
+
+  /* marquee */
+  const mq = $('#mq'); mq.innerHTML += mq.innerHTML;
+  let mqX = 0, lastY = scrollY, vel = 0, dir = 1;
+
+  /* intro scrub */
+  const it = $('#introText');
+  it.innerHTML = it.textContent.split(' ').map(w => `<span class="pw">${w}</span>`).join(' ');
+  const pws = $$('.pw', it);
+  function updateIntro() {
+    const r = it.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+    const n = Math.round(p * pws.length);
+    pws.forEach((w, i) => w.classList.toggle('lit', i < n));
+  }
+
+  /* process: scroll-driven, with draggable slider, step jumps and skip */
+  const proc = $('#process'), track = $('#track'), steps = $$('.step'), range = $('#procRange'), stopBtns = $$('#stops button');
+  let dragging = false;
+  const procTotal = () => proc.offsetHeight - innerHeight;
+  const procTop = () => proc.getBoundingClientRect().top + scrollY;
+  function goToProgress(p) { scrollTo({ top: procTop() + p * procTotal(), behavior: 'instant' }); }
+  range.addEventListener('pointerdown', () => dragging = true);
+  addEventListener('pointerup', () => dragging = false);
+  range.addEventListener('input', () => goToProgress(range.value / 1000));
+  stopBtns.forEach(b => b.addEventListener('click', () => {
+    const p = (+b.dataset.step + .5) / steps.length;
+    scrollTo({ top: procTop() + p * procTotal(), behavior: reduce ? 'instant' : 'smooth' });
+  }));
+  $('#skipProcess').addEventListener('click', () => $('#contact').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
+  function updateProcess() {
+    if (innerWidth <= 760) { steps.forEach(s => s.classList.add('active')); return; }
+    const r = proc.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, -r.top / procTotal()));
+    const max = track.scrollWidth - innerWidth + 48;
+    track.style.transform = `translateX(${-p * Math.max(0, max)}px)`;
+    if (!dragging) range.value = Math.round(p * 1000);
+    range.style.setProperty('--p', (range.value / 10) + '%');
+    const a = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    steps.forEach((s, i) => s.classList.toggle('active', i <= a));
+    stopBtns.forEach((b, i) => b.classList.toggle('on', i === a));
+  }
+
+  /* footer: FinRS slides open to FINISHERS once fully in view */
+  function updateFooter() {}
+
+  /* services */
+  $$('.svc').forEach(b => {
+    const set = v => { b.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); };
+    b.addEventListener('click', () => { b.dataset.pinned = b.dataset.pinned === '1' ? '' : '1'; set(b.dataset.pinned === '1'); });
+    if (fine) {
+      b.addEventListener('mouseenter', () => set(true));
+      b.addEventListener('mouseleave', () => { if (b.dataset.pinned !== '1') set(false); });
+    }
+  });
+
+  /* contact letter */
+  const letter = $('#letter'), form = $('#cform'), blanks = $$('.blank', form);
+  const fit = el => { el.style.width = (Math.max(el.value.length, el.placeholder.length) + 1.5) + 'ch'; };
+  const val = id => $('#' + id).value.trim();
+  const pick = g => { const c = $(`[data-group="${g}"] .chip[aria-pressed="true"]`, form); return c ? c.textContent : ''; };
+  function meter() {
+    const parts = [val('f-name'), val('f-co'), pick('build'), pick('stage'), val('f-msg'), val('f-email')];
+    const p = Math.round(parts.filter(Boolean).length / parts.length * 100);
+    $('#meterBar').style.width = p + '%';
+    $('#meterTxt').textContent = p === 100 ? 'This letter is 100% finished. Nice.' : `This letter is ${p}% finished`;
+    $('#sendBtn').classList.toggle('ready', p === 100);
+  }
+  blanks.forEach(b => { fit(b); b.addEventListener('input', () => { fit(b); b.classList.toggle('filled', !!b.value.trim()); meter(); }); });
+  $$('.chips', form).forEach(g => $$('.chip', g).forEach(c => c.addEventListener('click', () => {
+    $$('.chip', g).forEach(o => o.setAttribute('aria-pressed', String(o === c))); meter();
+  })));
+  const TO = 'hello@yourdomain.com';
+  let letterText = '';
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = $('#ferr'); err.textContent = '';
+    const missing = !val('f-name') ? ['#f-name', 'your name']
+      : !pick('build') ? ['[data-group="build"] .chip', 'what you’re building']
+      : !/^\S+@\S+\.\S+$/.test(val('f-email')) ? ['#f-email', 'an email we can reply to'] : null;
+    if (missing) {
+      err.textContent = `Almost finished. We just need ${missing[1]}.`;
+      letter.classList.remove('shake'); void letter.offsetWidth; letter.classList.add('shake');
+      $(missing[0], form).focus();
+      return;
+    }
+    letterText = `Dear FinRS,\n\nI’m ${val('f-name')}${val('f-co') ? ' from ' + val('f-co') : ''}. We’re building ${pick('build')}${pick('stage') ? ' and right now it’s ' + pick('stage') : ''}.${val('f-msg') ? ' The short version: ' + val('f-msg') + '.' : ''}\n\nYou can reach me at ${val('f-email')}.`;
+    const href = `mailto:${TO}?subject=${encodeURIComponent('Project enquiry from ' + val('f-name'))}&body=${encodeURIComponent(letterText)}`;
+    letter.classList.add('closing');
+    setTimeout(() => {
+      letter.classList.add('sent');
+      const m = $('.stamp .mid', letter); m.style.setProperty('--full', m.firstElementChild.offsetWidth + 'px');
+      letter.classList.remove('closing');
+      setTimeout(() => letter.classList.add('stamped'), 550);
+      const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }, reduce ? 0 : 750);
+  });
+  $('#copyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(letterText); $('#copyBtn .lbl').textContent = 'Copied'; }
+    catch (e) { $('#copyBtn .lbl').textContent = 'Couldn’t copy'; }
+  });
+  $('#againBtn').addEventListener('click', () => {
+    form.reset();
+    blanks.forEach(b => { b.classList.remove('filled'); fit(b); });
+    $$('.chip', form).forEach(c => c.setAttribute('aria-pressed', 'false'));
+    letter.classList.remove('sent', 'stamped');
+    $('#copyBtn .lbl').textContent = 'Copy letter';
+    meter(); $('#f-name').focus();
+  });
+
+  /* reveals */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+  $$('.split:not(#heroH), [data-reveal]').forEach(el => io.observe(el));
+
+  const nav = $('#nav'); const tones = $$('[data-tone]');
+  function loop() {
+    const y = scrollY;
+    vel += ((y - lastY) - vel) * .2;
+    if (y !== lastY) dir = y > lastY ? 1 : -1;
+    lastY = y;
+    rx += (mx - rx) * .2; ry += (my - ry) * .2;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      c.vy += .25; c.x += c.vx; c.y += c.vy; c.r += c.vr; c.life -= .016;
+      c.el.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.r}deg)`;
+      c.el.style.opacity = Math.max(0, c.life);
+      if (c.life <= 0) { c.el.remove(); coins.splice(i, 1); }
+    }
+    if (!reduce) {
+      const half = mq.scrollWidth / 2;
+      mqX -= (1 + Math.min(Math.abs(vel) * .5, 18)) * dir;
+      if (mqX <= -half) mqX += half; if (mqX > 0) mqX -= half;
+      mq.style.transform = `translateX(${mqX}px)`;
+      if (cv.getBoundingClientRect().bottom > 0) drawGrid();
+    }
+    nav.classList.toggle('scrolled', y > 20);
+    const probe = nav.offsetHeight; let tone = 'r';
+    for (const el of tones) { const tr = el.getBoundingClientRect(); if (tr.top <= probe && tr.bottom > probe) { tone = el.dataset.tone; break; } }
+    nav.classList.toggle('on-red', tone === 'r'); nav.classList.toggle('on-green', tone === 'g');
+    updateIntro(); updateProcess(); updateFooter();
+    requestAnimationFrame(loop);
+  }
+  if (reduce) drawGrid();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

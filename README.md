@@ -22,4 +22,4 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 The share-preview tags in `index.html` point at `https://ramya-dotcom.github.io/fin-rs/`. If the site moves to its own domain, update the `canonical`, `og:url`, `og:image` and `twitter:image` lines to match.
 
-Before launch, replace `hello@yourdomain.com` in `index.html` with the real contact address.
+The contact form is linked via [Web3Forms](https://web3forms.com): submitting it posts to `https://api.web3forms.com/submit` with the `access_key` hidden field in `index.html`, and Web3Forms emails the letter to the inbox that key was created for (the address itself is not in the code; the key is public by design and can only send submissions to that inbox). To change the destination, create a new access key for the new inbox and replace the `access_key` value.

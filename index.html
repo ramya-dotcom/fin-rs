@@ -402,13 +402,17 @@ footer{padding:80px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:8p
       <h2 class="split">Let’s finish it</h2>
       <p data-reveal>Fill in the blanks and we’ll take it from there.</p>
       <div class="letter" id="letter" data-reveal>
-        <form id="cform" novalidate>
+        <form id="cform" action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <input type="hidden" name="access_key" value="8d8e50fc-3dd9-47d8-a1bf-89624648703b">
+          <input type="hidden" name="subject" value="New FinRS project enquiry">
+          <input type="hidden" name="from_name" value="FinRS website">
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <p class="to">Dear FinRS,</p>
-          <p class="sentence">I’m <input class="blank" id="f-name" placeholder="your name" aria-label="Your name" autocomplete="name"> from <input class="blank" id="f-co" placeholder="your company" aria-label="Your company" autocomplete="organization">. We’re building
+          <p class="sentence">I’m <input class="blank" id="f-name" name="name" placeholder="your name" aria-label="Your name" autocomplete="name"> from <input class="blank" id="f-co" name="company" placeholder="your company" aria-label="Your company" autocomplete="organization">. We’re building
             <span class="chips" role="group" aria-label="What you’re building" data-group="build"><button type="button" class="chip" aria-pressed="false">a payments platform</button><button type="button" class="chip" aria-pressed="false">a lending product</button><button type="button" class="chip" aria-pressed="false">a banking app</button><button type="button" class="chip" aria-pressed="false">compliance tooling</button><button type="button" class="chip" aria-pressed="false">something else</button></span>
             and right now it’s
             <span class="chips" role="group" aria-label="Where the project is" data-group="stage"><button type="button" class="chip" aria-pressed="false">just an idea</button><button type="button" class="chip" aria-pressed="false">half built</button><button type="button" class="chip" aria-pressed="false">live but wobbly</button><button type="button" class="chip" aria-pressed="false">on fire</button></span>.
-            The short version: <input class="blank" id="f-msg" placeholder="what you need finished" aria-label="What you need finished">. You can reach me at <input class="blank" id="f-email" type="email" placeholder="you@company.com" aria-label="Your email" autocomplete="email">.</p>
+            The short version: <input class="blank" id="f-msg" name="message" placeholder="what you need finished" aria-label="What you need finished">. You can reach me at <input class="blank" id="f-email" name="email" type="email" placeholder="you@company.com" aria-label="Your email" autocomplete="email">.</p>
           <p class="err" id="ferr" aria-live="polite"></p>
           <div class="letter-foot">
             <div class="meter"><span id="meterTxt">This letter is 0% finished</span><i><b id="meterBar"></b></i></div>
@@ -417,7 +421,7 @@ footer{padding:80px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:8p
         </form>
         <div class="done" id="done" aria-live="polite">
           <div class="stamp" aria-label="Finished"><span aria-hidden="true">FIN</span><span class="mid" aria-hidden="true"><span>ISHE</span></span><span aria-hidden="true">D</span></div>
-          <p>Your email app should open with the letter ready to send. If it didn’t, copy it and send it to hello@yourdomain.com.</p>
+          <p>Your letter is on its way. We’ll reply to the email you gave us.</p>
           <div class="done-actions"><button class="btn" type="button" id="copyBtn"><span class="lbl">Copy letter</span></button><button class="btn ghost" type="button" id="againBtn"><span class="lbl">Write another</span></button></div>
         </div>
       </div>
@@ -626,9 +630,8 @@ footer{padding:80px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:8p
   $$('.chips', form).forEach(g => $$('.chip', g).forEach(c => c.addEventListener('click', () => {
     $$('.chip', g).forEach(o => o.setAttribute('aria-pressed', String(o === c))); meter();
   })));
-  const TO = 'hello@yourdomain.com';
   let letterText = '';
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#ferr'); err.textContent = '';
     const missing = !val('f-name') ? ['#f-name', 'your name']
@@ -641,15 +644,41 @@ footer{padding:80px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:8p
       return;
     }
     letterText = `Dear FinRS,\n\nI’m ${val('f-name')}${val('f-co') ? ' from ' + val('f-co') : ''}. We’re building ${pick('build')}${pick('stage') ? ' and right now it’s ' + pick('stage') : ''}.${val('f-msg') ? ' The short version: ' + val('f-msg') + '.' : ''}\n\nYou can reach me at ${val('f-email')}.`;
-    const href = `mailto:${TO}?subject=${encodeURIComponent('Project enquiry from ' + val('f-name'))}&body=${encodeURIComponent(letterText)}`;
+    const sendBtn = $('#sendBtn'), sendLbl = $('#sendBtn .lbl');
+    sendBtn.disabled = true; sendLbl.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: form.elements.access_key.value,
+          subject: `Project enquiry from ${val('f-name')}`,
+          from_name: 'FinRS website',
+          name: val('f-name'),
+          company: val('f-co'),
+          building: pick('build'),
+          stage: pick('stage'),
+          message: letterText,
+          email: val('f-email'),
+          replyto: val('f-email'),
+          botcheck: form.elements.botcheck.checked
+        })
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) throw new Error(result.message || 'Submission failed');
+    } catch (ex) {
+      err.textContent = 'That didn’t send. Please try again in a moment.';
+      letter.classList.remove('shake'); void letter.offsetWidth; letter.classList.add('shake');
+      sendBtn.disabled = false; sendLbl.textContent = 'Finish it';
+      return;
+    }
     letter.classList.add('closing');
     setTimeout(() => {
       letter.classList.add('sent');
       const m = $('.stamp .mid', letter); m.style.setProperty('--full', m.firstElementChild.offsetWidth + 'px');
       letter.classList.remove('closing');
       setTimeout(() => letter.classList.add('stamped'), 550);
-      const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
-      document.body.appendChild(a); a.click(); a.remove();
+      sendBtn.disabled = false; sendLbl.textContent = 'Finish it';
     }, reduce ? 0 : 750);
   });
   $('#copyBtn').addEventListener('click', async () => {
